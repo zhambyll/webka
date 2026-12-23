@@ -1,0 +1,518 @@
+{
+  "info": {
+    "name": "Portfolio API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000",
+      "type": "string"
+    },
+    {
+      "key": "profileId",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Create a profile",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/profiles",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "profiles"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Zhambyl Danial\",\n  \"email\": \"danial@example.com\",\n  \"title\": \"Web Developer\",\n  \"bio\": \"I build web apps for students.\",\n  \"skills\": [\n    \"JavaScript\",\n    \"Node.js\"\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"201 Created\", function () {",
+              "  pm.response.to.have.status(201);",
+              "});",
+              "pm.test(\"The new profile has an ID and all submitted fields\", function () {",
+              "  pm.response.to.be.json;",
+              "  const saved = pm.response.json();",
+              "  pm.expect(saved.id).to.be.a(\"number\").above(0);",
+              "  const expected = JSON.parse(pm.request.body.raw);",
+              "  expected.id = saved.id;",
+              "  pm.expect(saved).to.eql(expected);",
+              "  pm.collectionVariables.set(\"profileId\", String(saved.id));",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "List all profiles",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/profiles",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "profiles"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200 OK\", function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "pm.test(\"The list contains the new profile\", function () {",
+              "  pm.response.to.be.json;",
+              "  const expected = {\"name\":\"Zhambyl Danial\",\"email\":\"danial@example.com\",\"title\":\"Web Developer\",\"bio\":\"I build web apps for students.\",\"skills\":[\"JavaScript\",\"Node.js\"]};",
+              "  expected.id = Number(pm.collectionVariables.get(\"profileId\"));",
+              "  pm.expect(pm.response.json()).to.be.an(\"array\").that.deep.includes(expected);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Find a profile by ID",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/profiles/{{profileId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "profiles",
+            "{{profileId}}"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200 OK\", function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "pm.test(\"The ID and the saved fields match\", function () {",
+              "  pm.response.to.be.json;",
+              "  const expected = {\"name\":\"Zhambyl Danial\",\"email\":\"danial@example.com\",\"title\":\"Web Developer\",\"bio\":\"I build web apps for students.\",\"skills\":[\"JavaScript\",\"Node.js\"]};",
+              "  expected.id = Number(pm.collectionVariables.get(\"profileId\"));",
+              "  pm.expect(pm.response.json()).to.eql(expected);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Update a profile",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/profiles/{{profileId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "profiles",
+            "{{profileId}}"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Zhambyl Danial\",\n  \"email\": \"danial@example.com\",\n  \"title\": \"Backend Developer\",\n  \"bio\": \"I build APIs for student projects.\",\n  \"skills\": [\n    \"JavaScript\",\n    \"Node.js\",\n    \"Express\"\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200 OK\", function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "pm.test(\"The ID stays the same and the fields change\", function () {",
+              "  pm.response.to.be.json;",
+              "  const expected = JSON.parse(pm.request.body.raw);",
+              "  expected.id = Number(pm.collectionVariables.get(\"profileId\"));",
+              "  pm.expect(pm.response.json()).to.eql(expected);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reject an invalid email",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/profiles/{{profileId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "profiles",
+            "{{profileId}}"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Zhambyl Danial\",\n  \"email\": \"danial.example.com\",\n  \"title\": \"Backend Developer\",\n  \"bio\": \"I build APIs for student projects.\",\n  \"skills\": [\n    \"JavaScript\",\n    \"Node.js\",\n    \"Express\"\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"400 Bad Request\", function () {",
+              "  pm.response.to.have.status(400);",
+              "});",
+              "pm.test(\"Invalid email address\", function () {",
+              "  pm.response.to.be.json;",
+              "  pm.expect(pm.response.json()).to.eql({ error: \"Invalid email address\" });",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Check the saved changes",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/profiles/{{profileId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "profiles",
+            "{{profileId}}"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200 OK\", function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "pm.test(\"The rejected update left the saved profile intact\", function () {",
+              "  pm.response.to.be.json;",
+              "  const expected = {\"name\":\"Zhambyl Danial\",\"email\":\"danial@example.com\",\"title\":\"Backend Developer\",\"bio\":\"I build APIs for student projects.\",\"skills\":[\"JavaScript\",\"Node.js\",\"Express\"]};",
+              "  expected.id = Number(pm.collectionVariables.get(\"profileId\"));",
+              "  pm.expect(pm.response.json()).to.eql(expected);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Delete a profile",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/profiles/{{profileId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "profiles",
+            "{{profileId}}"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200 OK\", function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "pm.test(\"The server confirms deletion\", function () {",
+              "  pm.response.to.be.json;",
+              "  pm.expect(pm.response.json()).to.eql({ message: \"Profile deleted\" });",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Find the deleted profile",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/profiles/{{profileId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "profiles",
+            "{{profileId}}"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"404 Not Found\", function () {",
+              "  pm.response.to.have.status(404);",
+              "});",
+              "pm.test(\"Profile not found\", function () {",
+              "  pm.response.to.be.json;",
+              "  pm.expect(pm.response.json()).to.eql({ error: \"Profile not found\" });",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reject a missing bio",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/profiles",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "profiles"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Zhambyl Danial\",\n  \"email\": \"danial@example.com\",\n  \"title\": \"Web Developer\",\n  \"skills\": [\n    \"JavaScript\",\n    \"Node.js\"\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"400 Bad Request\", function () {",
+              "  pm.response.to.have.status(400);",
+              "});",
+              "pm.test(\"Bio is required\", function () {",
+              "  pm.response.to.be.json;",
+              "  pm.expect(pm.response.json()).to.eql({ error: \"Bio is required\" });",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reject malformed JSON",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/profiles",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "profiles"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"name\": \"Zhambyl Danial\", }",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"400 Bad Request\", function () {",
+              "  pm.response.to.have.status(400);",
+              "});",
+              "pm.test(\"Invalid JSON\", function () {",
+              "  pm.response.to.be.json;",
+              "  pm.expect(pm.response.json()).to.eql({ error: \"Invalid JSON\" });",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reject a nonnumeric ID",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/profiles/abc",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "profiles",
+            "abc"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"400 Bad Request\", function () {",
+              "  pm.response.to.have.status(400);",
+              "});",
+              "pm.test(\"Invalid profile ID\", function () {",
+              "  pm.response.to.be.json;",
+              "  pm.expect(pm.response.json()).to.eql({ error: \"Invalid profile ID\" });",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Request an unknown route",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/unknown",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "unknown"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"404 Not Found\", function () {",
+              "  pm.response.to.have.status(404);",
+              "});",
+              "pm.test(\"Route not found\", function () {",
+              "  pm.response.to.be.json;",
+              "  pm.expect(pm.response.json()).to.eql({ error: \"Route not found\" });",
+              "});"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
